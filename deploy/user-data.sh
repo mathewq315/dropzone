@@ -8,9 +8,9 @@
 # Secrets Manager at startup, using the server's IAM role.
 set -euxo pipefail
 
-REPO_URL="https://github.com/YOUR-GITHUB-USERNAME/dropzone.git"
-DB_HOST="YOUR-RDS-ENDPOINT.us-east-1.rds.amazonaws.com"
-DB_SECRET_ARN="arn:aws:secretsmanager:us-east-1:352183399734:secret:YOUR-SECRET-NAME"
+REPO_URL="https://github.com/mathewq315/dropzone.git"
+DB_HOST="dropzone-db.ce960ka28k0k.us-east-1.rds.amazonaws.com"
+DB_SECRET_ARN="arn:aws:secretsmanager:us-east-1:352183399734:secret:rds!db-5bcc10d1-bd10-4f34-affe-f8a65060a04e-TVZXoD"
 
 dnf install -y python3.12 python3.12-pip git
 
