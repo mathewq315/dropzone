@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} | DropZone{% endblock %}
+{% block content %}
+<section class="result result-{{ result }}">
+  <h1>{{ title }}</h1>
+  <p>{{ detail }}</p>
+  <p><a href="/">Back to drops</a></p>
+</section>
+{% endblock %}

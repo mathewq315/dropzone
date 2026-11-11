@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block content %}
+<section>
+  <h1>Open now</h1>
+  {% for d in open_drops %}
+  <article class="drop">
+    <div class="drop-head">
+      <h2>{{ d.name }}</h2>
+      <p class="price">${{ "%.2f"|format(d.price_cents / 100) }}</p>
+    </div>
+    <p>{{ d.description }}</p>
+    <p class="stock"><span class="count">{{ d.units_remaining }}</span>left of {{ d.total_units }}</p>
+    <div class="meter" role="img" aria-label="{{ d.units_remaining }} of {{ d.total_units }} left">
+      <div style="width: {{ (100 * d.units_remaining / d.total_units)|round(1) }}%"></div>
+    </div>
+    {% if d.units_remaining > 0 %}
+    <form method="post" action="/buy/{{ d.id }}">
+      <label for="email-{{ d.id }}">Email</label>
+      <input id="email-{{ d.id }}" name="email" type="email" required autocomplete="email" placeholder="name@example.com">
+      <button type="submit">Buy one</button>
+    </form>
+    {% else %}
+    <p class="soldout">Sold out</p>
+    {% endif %}
+  </article>
+  {% else %}
+  <p class="empty">Nothing is open right now. Upcoming drops are listed below.</p>
+  {% endfor %}
+</section>
+
+<section>
+  <h1>Upcoming</h1>
+  {% for d in upcoming %}
+  <article class="drop upcoming">
+    <div class="drop-head">
+      <h2>{{ d.name }}</h2>
+      <p class="price">${{ "%.2f"|format(d.price_cents / 100) }}</p>
+    </div>
+    <p>{{ d.description }}</p>
+    <p class="opens">Opens {{ d.opens_label }}, {{ d.total_units }} units</p>
+  </article>
+  {% else %}
+  <p class="empty">No upcoming drops are scheduled.</p>
+  {% endfor %}
+</section>
+{% endblock %}
