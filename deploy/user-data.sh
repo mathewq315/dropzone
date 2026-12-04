@@ -12,7 +12,7 @@ REPO_URL="https://github.com/mathewq315/dropzone.git"
 DB_HOST="dropzone-db.ce960ka28k0k.us-east-1.rds.amazonaws.com"
 DB_SECRET_ARN="arn:aws:secretsmanager:us-east-1:352183399734:secret:rds!db-5bcc10d1-bd10-4f34-affe-f8a65060a04e-TVZXoD"
 # ARN of the "dropzone/seller" secret (key: seller_key). Leave empty to turn the seller side off.
-SELLER_SECRET_ARN=""
+SELLER_SECRET_ARN="arn:aws:secretsmanager:us-east-1:352183399734:secret:dropzone/seller-VkTpXs"
 
 dnf install -y python3.12 python3.12-pip git
 
