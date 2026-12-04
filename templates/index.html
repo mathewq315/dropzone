@@ -3,25 +3,22 @@
 <section>
   <h1>Open now</h1>
   {% for d in open_drops %}
-  <article class="drop">
+  <article class="drop" data-drop="{{ d.id }}" data-total="{{ d.total_units }}">
     <div class="drop-head">
       <h2>{{ d.name }}</h2>
       <p class="price">${{ "%.2f"|format(d.price_cents / 100) }}</p>
     </div>
     <p>{{ d.description }}</p>
-    <p class="stock"><span class="count">{{ d.units_remaining }}</span>left of {{ d.total_units }}</p>
-    <div class="meter" role="img" aria-label="{{ d.units_remaining }} of {{ d.total_units }} left">
+    <p class="stock"><span class="count" data-left>{{ d.units_remaining }}</span>left of <span data-total-label>{{ d.total_units }}</span></p>
+    <div class="meter" role="img" aria-label="{{ d.units_remaining }} of {{ d.total_units }} left" data-meter>
       <div style="width: {{ (100 * d.units_remaining / d.total_units)|round(1) }}%"></div>
     </div>
-    {% if d.units_remaining > 0 %}
-    <form method="post" action="/buy/{{ d.id }}">
+    <form method="post" action="/buy/{{ d.id }}" data-buy{% if d.units_remaining <= 0 %} hidden{% endif %}>
       <label for="email-{{ d.id }}">Email</label>
       <input id="email-{{ d.id }}" name="email" type="email" required autocomplete="email" placeholder="name@example.com">
       <button type="submit">Buy one</button>
     </form>
-    {% else %}
-    <p class="soldout">Sold out</p>
-    {% endif %}
+    <p class="soldout" data-soldout{% if d.units_remaining > 0 %} hidden{% endif %}>Sold out</p>
   </article>
   {% else %}
   <p class="empty">Nothing is open right now. Upcoming drops are listed below.</p>
@@ -43,4 +40,31 @@
   <p class="empty">No upcoming drops are scheduled.</p>
   {% endfor %}
 </section>
+<script>
+  // Refresh the stock counts every 2 seconds, so the page shows a drop selling out live.
+  (function () {
+    const cards = document.querySelectorAll("[data-drop]");
+    if (!cards.length) return;
+    async function refresh() {
+      for (const card of cards) {
+        try {
+          const res = await fetch("/api/drops/" + card.dataset.drop, { cache: "no-store" });
+          if (!res.ok) continue;
+          const d = await res.json();
+          const pct = d.total_units ? (100 * d.units_remaining / d.total_units) : 0;
+          card.querySelector("[data-left]").textContent = d.units_remaining;
+          card.querySelector("[data-total-label]").textContent = d.total_units;
+          const meter = card.querySelector("[data-meter]");
+          meter.firstElementChild.style.width = pct.toFixed(1) + "%";
+          meter.setAttribute("aria-label", d.units_remaining + " of " + d.total_units + " left");
+          const soldOut = d.units_remaining <= 0;
+          const form = card.querySelector("[data-buy]");
+          if (form) form.hidden = soldOut;
+          card.querySelector("[data-soldout]").hidden = !soldOut;
+        } catch (e) { /* keep the last numbers if a refresh fails */ }
+      }
+    }
+    setInterval(refresh, 2000);
+  })();
+</script>
 {% endblock %}

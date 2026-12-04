@@ -24,6 +24,7 @@ CREATE TABLE orders (
     id          INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     drop_id     INTEGER     NOT NULL REFERENCES drops(id),
     email       TEXT        NOT NULL CHECK (email = lower(email)),  -- app stores emails lowercased
+    served_by   TEXT        NOT NULL DEFAULT '',  -- hostname of the app server that took the order
     created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
     -- One purchase per email address per drop:
     CONSTRAINT one_per_email UNIQUE (drop_id, email)

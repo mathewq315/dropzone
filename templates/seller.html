@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Seller | DropZone{% endblock %}
+{% block home %}/seller{% endblock %}
+{% block mark_suffix %} Seller{% endblock %}
+{% block tagline %}Create drops, load stock, watch them sell. <a href="/">View the store</a>{% endblock %}
+{% block main_class %}wide{% endblock %}
+{% block content %}
+{% if notice %}<p class="notice" role="status">{{ notice }}</p>{% endif %}
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+
+<h1>Drops</h1>
+{% if drops %}
+<div class="table-wrap">
+<table>
+  <thead>
+    <tr>
+      <th class="num">ID</th>
+      <th>Drop</th>
+      <th>Status</th>
+      <th class="num">Price</th>
+      <th class="num">Sold</th>
+      <th class="num">Left</th>
+      <th class="num">Total</th>
+      <th>Load stock</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+  {% for d in drops %}
+    <tr>
+      <td class="num">{{ d.id }}</td>
+      <td><a href="/seller/drops/{{ d.id }}">{{ d.name }}</a></td>
+      <td>
+        {% if not d.is_open %}<span class="tag">Opens {{ d.opens_label }}</span>
+        {% elif d.units_remaining == 0 %}<span class="tag soldout">Sold out</span>
+        {% else %}<span class="tag open">Open</span>{% endif %}
+      </td>
+      <td class="num">${{ "%.2f"|format(d.price_cents / 100) }}</td>
+      <td class="num">{{ d.orders }}</td>
+      <td class="num">{{ d.units_remaining }}</td>
+      <td class="num">{{ d.total_units }}</td>
+      <td>
+        <form class="inline" method="post" action="/seller/drops/{{ d.id }}/stock">
+          <input name="units" type="number" min="1" max="100000" required aria-label="Units to add to {{ d.name }}" placeholder="Units">
+          <button type="submit">Add</button>
+        </form>
+      </td>
+      <td>
+        {% if not d.is_open %}
+        <form class="inline" method="post" action="/seller/drops/{{ d.id }}/open">
+          <button type="submit">Open now</button>
+        </form>
+        {% else %}
+        <a href="/seller/drops/{{ d.id }}">Orders</a>
+        {% endif %}
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<p class="empty">No drops yet. Create one below.</p>
+{% endif %}
+
+<h1>New drop</h1>
+<section class="panel">
+  <p>Set the opening time in minutes from now. Use 0 to open it right away, or schedule it and press <strong>Open now</strong> when the drop starts.</p>
+  <form method="post" action="/seller/drops" class="grid">
+    <label class="full">Name
+      <input name="name" required maxlength="120" value="{{ form.get('name', '') }}" placeholder="Midnight Runner Sneaker">
+    </label>
+    <label class="full">Description
+      <input name="description" maxlength="500" value="{{ form.get('description', '') }}" placeholder="Limited run of 50 pairs.">
+    </label>
+    <label>Price ($)
+      <input name="price" inputmode="decimal" required value="{{ form.get('price', '') }}" placeholder="180">
+    </label>
+    <label>Units
+      <input name="units" type="number" min="1" max="100000" required value="{{ form.get('units', '') }}" placeholder="50">
+    </label>
+    <label>Opens in (minutes)
+      <input name="opens_in" type="number" min="0" max="86400" value="{{ form.get('opens_in', '0') }}">
+    </label>
+    <div class="full"><button type="submit">Create drop</button></div>
+  </form>
+</section>
+{% endblock %}

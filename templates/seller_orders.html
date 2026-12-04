@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}{{ drop.name }} orders | DropZone{% endblock %}
+{% block home %}/seller{% endblock %}
+{% block mark_suffix %} Seller{% endblock %}
+{% block tagline %}<a href="/seller">All drops</a>{% endblock %}
+{% block main_class %}wide{% endblock %}
+{% block content %}
+<h1>Drop {{ drop.id }}</h1>
+<section class="panel">
+  <h2>{{ drop.name }}</h2>
+  <div class="stats">
+    <div><span class="count">{{ totals.orders }}</span><span>orders</span></div>
+    <div><span class="count">{{ drop.units_remaining }}</span><span>left of {{ drop.total_units }}</span></div>
+    <div><span class="count">{{ totals.unique_emails }}</span><span>unique emails</span></div>
+    <div><span class="count">{{ by_server|length }}</span><span>servers took orders</span></div>
+  </div>
+  {% if totals.orders + drop.units_remaining == drop.total_units %}
+  <p>Check passed: orders plus units left equals the total, so nothing was oversold.</p>
+  {% else %}
+  <p class="soldout">Check failed: orders plus units left doesn’t equal the total.</p>
+  {% endif %}
+</section>
+
+<h1>Orders by server</h1>
+{% if by_server %}
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Server</th><th class="num">Orders</th></tr></thead>
+  <tbody>
+  {% for row in by_server %}
+    <tr><td>{{ row.server }}</td><td class="num">{{ row.orders }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<p class="empty">No orders yet.</p>
+{% endif %}
+
+{% if latest %}
+<h1>Latest {{ latest|length }} orders</h1>
+<div class="table-wrap">
+<table>
+  <thead><tr><th class="num">Order</th><th>Email</th><th>Server</th><th>Time (UTC)</th></tr></thead>
+  <tbody>
+  {% for o in latest %}
+    <tr><td class="num">{{ o.id }}</td><td>{{ o.email }}</td><td>{{ o.server }}</td><td>{{ o.at_utc }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endif %}
+{% endblock %}

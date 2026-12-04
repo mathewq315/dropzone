@@ -17,6 +17,7 @@
       --stop: #B3122B;
     }
     * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
     body {
       margin: 0;
       background: var(--concrete);
@@ -68,14 +69,42 @@
     .result-sold_out, .result-error { border-left: 12px solid var(--stop); }
 
     footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 2rem 1rem; }
+
+    /* Seller pages */
+    main.wide { max-width: 64rem; }
+    .notice, .error { padding: .75rem 1rem; border: 2px solid var(--ink); margin-top: 1.5rem; background: var(--white); }
+    .notice { border-left: 12px solid var(--signal); }
+    .error { border-left: 12px solid var(--stop); }
+    .panel { background: var(--white); border: 2px solid var(--ink); padding: 1.25rem 1.5rem; margin-bottom: 1rem; }
+    .panel h2 { font-size: 1.25rem; font-weight: 800; margin: 0 0 .25rem; }
+    .panel p { margin: .25rem 0 0; color: var(--muted); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: .75rem 1rem; margin-top: 1rem; }
+    .grid label { width: auto; display: flex; flex-direction: column; gap: .25rem; }
+    .grid input { flex: none; width: 100%; }
+    .grid .full { grid-column: 1 / -1; }
+    .table-wrap { overflow-x: auto; background: var(--white); border: 2px solid var(--ink); }
+    table { border-collapse: collapse; width: 100%; font-size: .95rem; }
+    th, td { text-align: left; padding: .6rem .75rem; border-bottom: 1px solid var(--concrete); vertical-align: middle; }
+    th { font-weight: 600; color: var(--muted); border-bottom: 2px solid var(--ink); white-space: nowrap; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    .tag { display: inline-block; font-size: .8rem; font-weight: 800; padding: .1rem .45rem; border: 2px solid var(--ink); white-space: nowrap; }
+    .tag.open { background: var(--signal); }
+    .tag.soldout { background: var(--ink); color: var(--white); }
+    form.inline { display: flex; flex-wrap: nowrap; gap: .35rem; margin: 0; }
+    form.inline input { flex: 0 0 5.5rem; width: 5.5rem; padding: .35rem .5rem; }
+    form.inline button, .small { padding: .35rem .7rem; font-size: .9rem; }
+    .stats { display: flex; flex-wrap: wrap; gap: 1rem 2.5rem; margin: 1rem 0 1.5rem; }
+    .stats div { display: flex; flex-direction: column; }
+    .stats .count { font-size: 2.5rem; }
+    .stats span:last-child { color: var(--muted); }
   </style>
 </head>
 <body>
   <header class="site">
-    <a class="mark" href="/">DropZone</a>
-    <span>One per email. When it’s gone, it’s gone.</span>
+    <a class="mark" href="{% block home %}/{% endblock %}">DropZone{% block mark_suffix %}{% endblock %}</a>
+    <span>{% block tagline %}One per email. When it’s gone, it’s gone.{% endblock %}</span>
   </header>
-  <main>
+  <main class="{% block main_class %}{% endblock %}">
     {% block content %}{% endblock %}
   </main>
   <footer>Served by {{ server_name }}</footer>
